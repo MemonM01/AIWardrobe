@@ -1,0 +1,85 @@
+"""
+Rule-based outfit generation. No AI — deterministic, fast, explainable.
+An outfit fills slots: one top, one bottom, optional layer, shoes.
+Candidates are scored on colour harmony + formality consistency.
+"""
+import random
+from itertools import product
+from typing import List, Optional
+from ..models import Garment, Category
+
+TOP_CATS = {Category.shirt, Category.tshirt}
+BOTTOM_CATS = {Category.pants, Category.shorts}
+LAYER_CATS = {Category.jacket}
+ACCESSORY_CATS = {Category.accessory}
+
+NEUTRALS = {"white", "black", "grey", "gray", "navy", "beige", "cream", "tan", "denim", "blue"}
+
+
+def _color_score(a: str, b: str) -> float:
+    a, b = a.lower(), b.lower()
+    if a in NEUTRALS or b in NEUTRALS:
+        return 1.0
+    if a == b:
+        return 0.6
+    return 0.75
+
+
+def _formality_score(items: List[Garment]) -> float:
+    vals = [g.formality for g in items]
+    spread = max(vals) - min(vals)
+    return max(0.0, 1.0 - spread * 0.25)
+
+
+def _by_cat(garments: List[Garment], cats: set) -> List[Garment]:
+    return [g for g in garments if g.category in cats]
+
+
+def generate_outfits(garments: List[Garment], max_results: int = 5) -> List[dict]:
+    tops = _by_cat(garments, TOP_CATS)
+    bottoms = _by_cat(garments, BOTTOM_CATS)
+    layers = _by_cat(garments, LAYER_CATS) + [None]
+    shoes = _by_cat(garments, {Category.shoes})
+    accessories = _by_cat(garments, ACCESSORY_CATS)
+
+    scored = []
+    for top, bottom, layer in product(tops, bottoms, layers):
+        items = [top, bottom] + ([layer] if layer else [])
+        if shoes:
+            items = items + [random.choice(shoes)]
+        if accessories:
+            items = items + [random.choice(accessories)]
+        score = (
+            _color_score(top.primary_color, bottom.primary_color) * 0.6
+            + _formality_score(items) * 0.4
+        )
+        scored.append((score, [g.id for g in items]))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    seen, out = set(), []
+    for score, ids in scored:
+        key = tuple(sorted(ids))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"garment_ids": ids, "score": round(score, 3)})
+        if len(out) >= max_results:
+            break
+    return out
+
+
+def swap_slot(garments: List[Garment], current_ids: List[str],
+              swap_category: Category) -> List[dict]:
+    """Return alternative garments for one slot, keeping the rest fixed."""
+    current = [g for g in garments if g.id in current_ids]
+    kept = [g for g in current if g.category != swap_category]
+    candidates = [g for g in garments
+                  if g.category == swap_category and g.id not in current_ids]
+
+    ranked = []
+    for c in candidates:
+        others = [g.primary_color for g in kept]
+        cscore = sum(_color_score(c.primary_color, o) for o in others) / max(len(others), 1)
+        ranked.append((cscore, c.id))
+    ranked.sort(key=lambda x: x[0], reverse=True)
+    return [{"garment_id": gid, "score": round(s, 3)} for s, gid in ranked]
