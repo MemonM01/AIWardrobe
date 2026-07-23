@@ -61,9 +61,3 @@ class Outfit(BaseModel):
 class SwapRequest(BaseModel):
     current_garment_ids: List[str]
     swap_category: Category             # which slot to replace
-
-
-# ---- Try-on ----
-class TryOnRequest(BaseModel):
-    garment_ids: List[str]
-    mode: str = "flatlay"               # "flatlay" | "vton"

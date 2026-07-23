@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from ..deps import get_current_user_id
-from ..models import Garment
+from ..models import Garment, SwapRequest
 from ..services import outfit_logic
 from .. import db
 
@@ -19,8 +19,6 @@ def generate(user_id: str = Depends(get_current_user_id)):
 
 
 @router.post("/swap")
-def swap(current_ids: list[str], swap_category: str,
-         user_id: str = Depends(get_current_user_id)):
+def swap(body: SwapRequest, user_id: str = Depends(get_current_user_id)):
     garments = _load_garments(user_id)
-    from ..models import Category
-    return outfit_logic.swap_slot(garments, current_ids, Category(swap_category))
+    return outfit_logic.swap_slot(garments, body.current_garment_ids, body.swap_category)

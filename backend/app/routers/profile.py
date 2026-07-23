@@ -1,5 +1,5 @@
 import uuid
-from fastapi import APIRouter, Depends, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from ..deps import get_current_user_id
 from ..models import ProfileUpdate
 from .. import db
@@ -9,7 +9,11 @@ router = APIRouter(prefix="/profile", tags=["profile"])
 
 @router.get("/")
 def get_profile(user_id: str = Depends(get_current_user_id)):
-    res = db.admin().table("users").select("*").eq("id", user_id).single().execute()
+    res = db.admin().table("users").select("*").eq("id", user_id).maybe_single().execute()
+    if not res.data:
+        # Normally provisioned by the on_auth_user_created trigger (see schema.sql)
+        # at sign-up; this only fires for accounts created before that trigger existed.
+        raise HTTPException(404, "Profile not found — try signing out and back in")
     return res.data
 
 

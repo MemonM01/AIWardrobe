@@ -1,11 +1,17 @@
 import { supabase } from './supabase'
 
-const BASE = 'http://127.0.0.1:8000'
+const BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 async function authHeaders() {
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
   return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+export async function getCategories() {
+  const res = await fetch(`${BASE}/garments/categories`)
+  if (!res.ok) throw new Error('Failed to load categories')
+  return res.json()
 }
 
 export async function getProfile() {

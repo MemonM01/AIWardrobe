@@ -9,6 +9,13 @@ router = APIRouter(prefix="/garments", tags=["garments"])
 ALLOWED = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
 
+@router.get("/categories")
+def list_categories() -> list[str]:
+    """Single source of truth for valid categories — the frontend fetches
+    this instead of hardcoding its own copy of the Category enum."""
+    return [c.value for c in Category]
+
+
 @router.post("/")
 async def upload_garment(
     file: UploadFile = File(...),
