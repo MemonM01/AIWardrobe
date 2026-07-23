@@ -41,7 +41,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="bg-white p-8 rounded-2xl shadow-sm w-full max-w-sm flex flex-col gap-4">
+      <div className="bg-white p-8 shadow-sm w-full max-w-sm flex flex-col gap-4">
         <h1 className="text-2xl font-semibold text-gray-800 text-center">AIWardrobe</h1>
         <input type="email" placeholder="Email" value={email}
           onChange={(e) => setEmail(e.target.value)}
