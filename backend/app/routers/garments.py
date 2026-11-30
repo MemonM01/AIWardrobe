@@ -6,13 +6,12 @@ from .. import db
 
 router = APIRouter(prefix="/garments", tags=["garments"])
 
+# allowed image types
 ALLOWED = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
 
 @router.get("/categories")
 def list_categories() -> list[str]:
-    """Single source of truth for valid categories — the frontend fetches
-    this instead of hardcoding its own copy of the Category enum."""
     return [c.value for c in Category]
 
 
@@ -23,7 +22,7 @@ async def upload_garment(
     primary_color: str = Form(...),
     formality: int = Form(3),
     pattern: str = Form("solid"),
-    season: str = Form(""),          # comma-separated e.g. "spring,summer"
+    season: str = Form(""),  # e.g. "spring,summer"
     user_id: str = Depends(get_current_user_id),
 ):
     if file.content_type not in ALLOWED:
@@ -36,7 +35,7 @@ async def upload_garment(
     fname = f"garments/{uuid.uuid4()}.{ALLOWED[file.content_type]}"
     url = db.upload_image(user_id, fname, data, file.content_type)
 
-    # build row from the user-supplied tags (no AI)
+    # save to database
     season_list = [s.strip() for s in season.split(",") if s.strip()]
     row = {
         "id": str(uuid.uuid4()),

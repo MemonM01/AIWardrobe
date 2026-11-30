@@ -1,7 +1,7 @@
 from supabase import create_client, Client
 from . import config
 
-# Service-role client for backend operations (bypasses RLS — keep server-side only).
+# supabase client (only use on the backend)
 _admin: Client | None = None
 
 
@@ -13,7 +13,7 @@ def admin() -> Client:
 
 
 def upload_image(user_id: str, filename: str, data: bytes, content_type: str) -> str:
-    """Upload bytes to Supabase Storage, return public URL."""
+    # upload image to storage and return its url
     path = f"{user_id}/{filename}"
     admin().storage.from_(config.STORAGE_BUCKET).upload(
         path, data, {"content-type": content_type, "upsert": "true"}

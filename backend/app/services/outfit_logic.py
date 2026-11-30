@@ -1,21 +1,20 @@
-"""
-Rule-based outfit generation. No AI — deterministic, fast, explainable.
-An outfit fills slots: one top, one bottom, optional layer, shoes.
-Candidates are scored on colour harmony + formality consistency.
-"""
+# makes outfits from the user's clothes (no AI)
 import random
 from itertools import product
 from typing import List, Optional
 from ..models import Garment, Category
 
+# clothing groups
 TOP_CATS = {Category.shirt, Category.tshirt}
 BOTTOM_CATS = {Category.pants, Category.shorts}
 LAYER_CATS = {Category.jacket}
 ACCESSORY_CATS = {Category.accessory}
 
+# colours that go with anything
 NEUTRALS = {"white", "black", "grey", "gray", "navy", "beige", "cream", "tan", "denim", "blue"}
 
 
+# how well two colours go together
 def _color_score(a: str, b: str) -> float:
     a, b = a.lower(), b.lower()
     if a in NEUTRALS or b in NEUTRALS:
@@ -25,12 +24,14 @@ def _color_score(a: str, b: str) -> float:
     return 0.75
 
 
+# lower score if items are very different in formality
 def _formality_score(items: List[Garment]) -> float:
     vals = [g.formality for g in items]
     spread = max(vals) - min(vals)
     return max(0.0, 1.0 - spread * 0.25)
 
 
+# get clothes in these categories
 def _by_cat(garments: List[Garment], cats: set) -> List[Garment]:
     return [g for g in garments if g.category in cats]
 
@@ -42,6 +43,7 @@ def generate_outfits(garments: List[Garment], max_results: int = 5) -> List[dict
     shoes = _by_cat(garments, {Category.shoes})
     accessories = _by_cat(garments, ACCESSORY_CATS)
 
+    # try every top + bottom + layer combo
     scored = []
     for top, bottom, layer in product(tops, bottoms, layers):
         items = [top, bottom] + ([layer] if layer else [])
@@ -55,6 +57,7 @@ def generate_outfits(garments: List[Garment], max_results: int = 5) -> List[dict
         )
         scored.append((score, [g.id for g in items]))
 
+    # best first, skip duplicates
     scored.sort(key=lambda x: x[0], reverse=True)
     seen, out = set(), []
     for score, ids in scored:
@@ -70,7 +73,7 @@ def generate_outfits(garments: List[Garment], max_results: int = 5) -> List[dict
 
 def swap_slot(garments: List[Garment], current_ids: List[str],
               swap_category: Category) -> List[dict]:
-    """Return alternative garments for one slot, keeping the rest fixed."""
+    # find other clothes to replace one item in the outfit
     current = [g for g in garments if g.id in current_ids]
     kept = [g for g in current if g.category != swap_category]
     candidates = [g for g in garments

@@ -11,8 +11,6 @@ router = APIRouter(prefix="/profile", tags=["profile"])
 def get_profile(user_id: str = Depends(get_current_user_id)):
     res = db.admin().table("users").select("*").eq("id", user_id).maybe_single().execute()
     if not res.data:
-        # Normally provisioned by the on_auth_user_created trigger (see schema.sql)
-        # at sign-up; this only fires for accounts created before that trigger existed.
         raise HTTPException(404, "Profile not found — try signing out and back in")
     return res.data
 

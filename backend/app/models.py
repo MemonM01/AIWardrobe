@@ -19,7 +19,7 @@ class Gender(str, Enum):
     other = "other"
 
 
-# ---- Profile ----
+# profile
 class ProfileUpdate(BaseModel):
     age: Optional[int] = Field(None, ge=13, le=120)
     gender: Optional[Gender] = None
@@ -31,13 +31,13 @@ class Profile(ProfileUpdate):
     email: str
 
 
-# ---- Garments ----
+# clothes
 class GarmentTags(BaseModel):
     category: Category
-    primary_color: str          # hex or name
-    formality: int = Field(ge=1, le=5)   # 1 = very casual, 5 = formal
-    season: List[str] = []      # ["spring","summer"...]
-    pattern: str = "solid"      # solid, striped, checked, graphic...
+    primary_color: str
+    formality: int = Field(ge=1, le=5)  # 1 = casual, 5 = formal
+    season: List[str] = []
+    pattern: str = "solid"  # solid, striped, etc
 
 
 class Garment(GarmentTags):
@@ -46,9 +46,9 @@ class Garment(GarmentTags):
     image_url: str
 
 
-# ---- Outfits ----
+# outfits
 class OutfitRequest(BaseModel):
-    occasion: Optional[str] = None      # "work", "casual", "night-out"
+    occasion: Optional[str] = None
     season: Optional[str] = None
     exclude_garment_ids: List[str] = []
 
@@ -60,4 +60,4 @@ class Outfit(BaseModel):
 
 class SwapRequest(BaseModel):
     current_garment_ids: List[str]
-    swap_category: Category             # which slot to replace
+    swap_category: Category  # what to swap

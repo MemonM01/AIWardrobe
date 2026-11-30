@@ -1,6 +1,4 @@
--- aiwardrobe schema — matches app/models.py and the queries in app/routers/*.py.
--- Run this against your Supabase project's SQL editor (or `supabase db push`).
-
+-- users table
 create table if not exists users (
     id uuid primary key references auth.users(id) on delete cascade,
     email text not null,
@@ -11,6 +9,7 @@ create table if not exists users (
     created_at timestamptz not null default now()
 );
 
+-- clothes table
 create table if not exists garments (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references users(id) on delete cascade,
@@ -24,21 +23,20 @@ create table if not exists garments (
     created_at timestamptz not null default now()
 );
 
+-- makes looking up clothes by user faster
 create index if not exists garments_user_id_idx on garments (user_id);
 
--- RLS is defense-in-depth: the FastAPI backend uses the service-role key and
--- bypasses these policies, filtering by user_id in application code instead.
--- These policies matter if the anon/publishable key is ever used directly
--- (e.g. client-side Supabase calls) — without them that key could read/write
--- any row.
+-- turn on security so users only see their own stuff
 alter table users enable row level security;
 alter table garments enable row level security;
 
+-- users can see and edit their own profile
 create policy "Users can view own profile" on users
     for select using (auth.uid() = id);
 create policy "Users can update own profile" on users
     for update using (auth.uid() = id);
 
+-- users can see, add and delete their own clothes
 create policy "Users can view own garments" on garments
     for select using (auth.uid() = user_id);
 create policy "Users can insert own garments" on garments
@@ -46,8 +44,7 @@ create policy "Users can insert own garments" on garments
 create policy "Users can delete own garments" on garments
     for delete using (auth.uid() = user_id);
 
--- Auto-provision a users row when someone signs up via Supabase Auth, so
--- GET /profile/ never hits a missing row for a legitimately authenticated user.
+-- add a row to users when someone signs up
 create or replace function public.handle_new_user()
 returns trigger as $$
 begin
