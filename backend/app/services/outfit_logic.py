@@ -40,7 +40,7 @@ for g in garments:
 return result
 """
 
-def generate_outfits(garments: List[Garment], max_results: int = 5) -> List[dict]:
+def generate_outfits(garments: List[Garment], max_results: int = 10) -> List[dict]:
     tops = _by_cat(garments, TOP)
     bottoms = _by_cat(garments, BOTTOM)
     layers = _by_cat(garments, LAYERS) + [None] # None so no jacket is a option too
