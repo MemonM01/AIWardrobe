@@ -2,7 +2,7 @@
 
 ## The problem
 
-My closet is a mess. Clothes get buried, forgotten, re-bought by accident, and every morning turns into the same routine of standing there half-dressed trying to remember what actually goes with what. I wanted a simple digital record of everything I own, so instead of digging through drawers, I could see my whole wardrobe in one place and get an outfit suggestion without the guesswork.
+Looking at my closet, it's a mess! I can never find the piece I'm looking for, clothes get buried, forgotten or re-bought by accident, and every morning turns into the same routine of standing there trying to remember what actually goes with what. I wanted a simple digital record of everything I own, so instead of digging through drawers, I could see my whole wardrobe in one place and get an outfit suggestion without the guesswork.
 
 That's what this project is: a digital closet. You upload a photo of each item you own, tag it (category, colour, formality, pattern, season), and the app keeps track of it for you. When you want an outfit, it puts one together from what you've actually got.
 
@@ -16,7 +16,7 @@ That's what this project is: a digital closet. You upload a photo of each item y
 
 ## How it's built
 
-- **Frontend**: React + Vite, talking to Supabase for auth and to the backend for everything else.
+- **Frontend**: React + Vite, talking to Supabase for authentication and to the backend for everything else.
 - **Backend**: FastAPI (Python), with Supabase as the database and file storage.
 - **Database**: Postgres via Supabase, with row-level security as a defense-in-depth layer even though the backend itself uses the service-role key (see `backend/schema.sql`).
 

@@ -1,3 +1,4 @@
-@tailwind base;
+/* loads tailwind, so we can use classes like bg-white and p-4 in the jsx */
+@tailwind base; /* resets the default browser styles */
 @tailwind components;
-@tailwind utilities;
+@tailwind utilities; /* all the small classes like text-sm, flex, gap-2 */
