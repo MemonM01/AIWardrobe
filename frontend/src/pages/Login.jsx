@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { supabase } from '../supabase'
 
-// login page, user can sign in or make a new acount here
+// the login page
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // sign in with email and pasword using supabase
+  // logs in with email and password
   async function signIn() {
     setError(''); setLoading(true)
     const { error } = await supabase.auth.signInWithPassword({ email, password })
@@ -16,7 +16,7 @@ export default function Login() {
     setLoading(false)
   }
 
-  // make new acount, user need to confirm email first
+  // makes a new account, you have to confirm your email first
   async function signUp() {
     setError(''); setLoading(true)
     const { error } = await supabase.auth.signUp({ email, password })
@@ -35,6 +35,7 @@ export default function Login() {
         <input type="password" placeholder="Password" value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        {/* shows the error if there is one */}
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex gap-2">
           <button onClick={signIn} disabled={loading}

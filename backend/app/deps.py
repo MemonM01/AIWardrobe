@@ -1,27 +1,24 @@
-import httpx # used to send requests to supabase
+import httpx
 from fastapi import Header, HTTPException
 from . import config
 
 
-# routes use this with Depends() so they know which user is calling
-# Header(...) means the authorization header is required
+# gets the user id from the login token, routes use this with Depends()
 def get_current_user_id(authorization: str = Header(...)) -> str:
-    # get the user id from the login token
-    # header should look like "Bearer <token>"
     if not authorization.startswith("Bearer "):
         raise HTTPException(401, "Missing bearer token")
-    token = authorization.split(" ", 1)[1] # take the part after "Bearer "
+    token = authorization.split(" ", 1)[1]
 
-    # ask supabase who this token belongs to
+    # ask supabase who the token belongs to
+    # todo: check it here with the jwt secret instead, this is a extra request every time
     resp = httpx.get(
         f"{config.SUPABASE_URL}/auth/v1/user",
         headers={
-            "Authorization": f"Bearer {token}", # the users token
-            "apikey": config.SUPABASE_SERVICE_KEY, # our key so supabase knows its our project
+            "Authorization": f"Bearer {token}",
+            "apikey": config.SUPABASE_SERVICE_KEY,
         },
-        timeout=10, # give up after 10 seconds
+        timeout=10,
     )
-    # anything other than 200 means token is wrong or expired
     if resp.status_code != 200:
         raise HTTPException(401, "Invalid or expired token")
 

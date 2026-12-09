@@ -1,60 +1,53 @@
-// all the calls to the backend are in this file
+// all the calls to the backend
 import { supabase } from './supabase'
 
-// backend url, from .env or the local one if not set
+// the backend url
 const BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
-// gets the login token and puts it in a header so the backend knows who we are
+// adds the login token so the backend knows who we are
 async function authHeaders() {
   const { data } = await supabase.auth.getSession()
-  const token = data.session?.access_token // ?. = dont crash if session is null
-  return token ? { Authorization: `Bearer ${token}` } : {} // no token = empty headers
+  const token = data.session?.access_token
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
-// GET the list of categories, no login needed
-export async function getCategories() {
-  const res = await fetch(`${BASE}/garments/categories`)
-  if (!res.ok) throw new Error('Failed to load categories') // res.ok is true for 200-299
-  return res.json() // turn the json text into a js object
-}
-
-// GET the users profile
+// gets the users profile
 export async function getProfile() {
   const res = await fetch(`${BASE}/profile/`, { headers: await authHeaders() })
   if (!res.ok) throw new Error('Failed to load profile')
   return res.json()
 }
 
-// PUT the profile changes as json
+// saves the profile
 export async function updateProfile(updates) {
   const res = await fetch(`${BASE}/profile/`, {
     method: 'PUT',
-    headers: { ...await authHeaders(), 'Content-Type': 'application/json' }, // ... copies the token header in
-    body: JSON.stringify(updates), // turn the object into json text
+    headers: { ...await authHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
   })
   if (!res.ok) throw new Error('Failed to update profile')
   return res.json()
 }
 
-// GET all the users clothes
+// gets all the users clothes
 export async function getGarments() {
   const res = await fetch(`${BASE}/garments/`, { headers: await authHeaders() })
   if (!res.ok) throw new Error('Failed to load garments')
   return res.json()
 }
 
-// POST a new garment, uses form data because it has a photo in it
+// uploads a new garment with its photo
 export async function uploadGarment(formData) {
   const res = await fetch(`${BASE}/garments/`, {
     method: 'POST',
-    headers: await authHeaders(), // dont set Content-Type for form data, the browser does it itself
+    headers: await authHeaders(),
     body: formData,
   })
   if (!res.ok) throw new Error('Upload failed')
   return res.json()
 }
 
-// POST to make outfits
+// asks the backend to make outfits
 export async function generateOutfits() {
   const res = await fetch(`${BASE}/outfits/generate`, {
     method: 'POST',
@@ -64,7 +57,7 @@ export async function generateOutfits() {
   return res.json()
 }
 
-// DELETE one garment by its id
+// deletes one garment
 export async function deleteGarment(id) {
   const res = await fetch(`${BASE}/garments/${id}`, {
     method: 'DELETE',

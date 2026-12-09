@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { getProfile, updateProfile } from '../api'
 
-// small form for user info like age, gender and what style they like
+// the profile form, age gender and styles
 export default function Profile() {
   const [profile, setProfile] = useState(null)
   const [age, setAge] = useState('')
@@ -10,7 +10,7 @@ export default function Profile() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
 
-  // load the profile and fill the inputs
+  // loads the profile and fills in the boxes
   useEffect(() => {
     getProfile().then((p) => {
       setProfile(p)
@@ -20,14 +20,15 @@ export default function Profile() {
     }).catch(() => setError('Could not load your profile.'))
   }, [])
 
-  // save changes, empty boxes are sent as null
+  // saves the profile
   async function save() {
     setSaved(false)
     setError('')
+    // empty boxes get sent as null
     const updates = {
       age: age ? Number(age) : null,
       gender: gender || null,
-      // turn "a, b, c" into a list ['a', 'b', 'c']
+      // turns "a, b" into a list
       style_prefs: styles ? styles.split(',').map((s) => s.trim()).filter(Boolean) : [],
     }
     try {
@@ -38,7 +39,7 @@ export default function Profile() {
     }
   }
 
-  // dont show the form untill profile is loaded
+  // dont show the form till the profile has loaded
   if (!profile) return error ? <p className="text-sm text-red-600">{error}</p> : null
 
   return (

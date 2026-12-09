@@ -3,24 +3,25 @@ import { supabase } from './supabase'
 import Login from './pages/Login'
 import Wardrobe from './pages/Wardrobe'
 
-// this is the main app, it just check if user is loged in or not
-// and then shows the right page
+// shows the login page or the wardrobe page
 export default function App() {
-  const [session, setSession] = useState(null) // null = not logged in
+  // the logged in user, null if not logged in
+  const [session, setSession] = useState(null)
 
-  // [] at the end means this only runs once when the app opens
+  // runs once when the app opens
   useEffect(() => {
-    // get the session when app first load
+    // check if already logged in
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    // listen for when user sign in or sign out so page update by itself
+    // update the page when you sign in or out
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => sub.subscription.unsubscribe() // stop listening when the app closes
+    // stop listening when the app closes
+    return () => sub.subscription.unsubscribe()
   }, [])
 
+  // logs the user out
   async function signOut() { await supabase.auth.signOut() }
 
-  // if loged in show wardrobe, if not show login page
-  // onSignOut and email are props, they get passed down to the Wardrobe page
+  // if logged in show the wardrobe, if not show login
   if (session) return <Wardrobe onSignOut={signOut} email={session.user.email} />
   return <Login />
 }

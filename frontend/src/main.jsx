@@ -1,12 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css' // loads tailwind styles
+import './index.css' // loads tailwind
 import App from './App.jsx'
 
-// this is where the app starts
-// finds the <div id="root"> in index.html and puts the App inside it
+// this is where react starts, it finds <div id="root"> in index.html and puts the whole app in it
 createRoot(document.getElementById('root')).render(
-  // StrictMode only runs in development, it helps catch bugs
+  // StrictMode only does stuff in dev, it helps find bugs, tells you the errors in the console.
   <StrictMode>
     <App />
   </StrictMode>,
