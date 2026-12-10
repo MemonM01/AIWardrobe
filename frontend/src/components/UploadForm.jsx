@@ -6,6 +6,9 @@ const CATEGORIES = ['shirt', 'tshirt', 'pants', 'shorts', 'jacket', 'shoes', 'ac
 const PATTERNS = ['solid', 'striped', 'checked', 'graphic']
 const SEASONS = ['spring', 'summer', 'fall', 'winter']
 
+// same size and style for every box in the form
+const FIELD = 'h-10 w-44 border border-gray-300 rounded-lg px-3 text-sm bg-white'
+
 // the form for adding a garment
 export default function UploadForm({ onUploaded }) {
   const [file, setFile] = useState(null)
@@ -59,8 +62,7 @@ export default function UploadForm({ onUploaded }) {
         </div>
         <div className="flex flex-col">
           <label className="text-xs text-gray-500 mb-1">Category</label>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm capitalize">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className={FIELD}>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
@@ -68,12 +70,12 @@ export default function UploadForm({ onUploaded }) {
           <label className="text-xs text-gray-500 mb-1">Colour</label>
           <input type="text" placeholder="e.g. white" value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            className={FIELD} />
         </div>
         <div className="flex flex-col">
           <label className="text-xs text-gray-500 mb-1">Formality</label>
           <select value={formality} onChange={(e) => setFormality(Number(e.target.value))}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            className={FIELD}>
             <option value={1}>1 — Very casual</option>
             <option value={2}>2 — Casual</option>
             <option value={3}>3 — Smart casual</option>
@@ -84,7 +86,7 @@ export default function UploadForm({ onUploaded }) {
         <div className="flex flex-col">
           <label className="text-xs text-gray-500 mb-1">Pattern</label>
           <select value={pattern} onChange={(e) => setPattern(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm capitalize">
+            className={FIELD}>
             {PATTERNS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </div>
